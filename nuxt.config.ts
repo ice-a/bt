@@ -7,9 +7,10 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'zh-CN' },
       title: 'BT 种子预览台',
       meta: [
-        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'description', content: '搜索 / 解析 / 预览 BT 种子内容，并投递到本机下载工具' },
-        { name: 'theme-color', content: '#0f0f11' },
+        { name: 'theme-color', content: '#f5f5f7', media: '(prefers-color-scheme: light)' },
+        { name: 'theme-color', content: '#161618', media: '(prefers-color-scheme: dark)' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
         { name: 'apple-mobile-web-app-title', content: 'BT 预览台' }

@@ -2,7 +2,7 @@
 // 早期版本把 '/'、'/gate'、'/settings' 等 HTML 页面也缓存了，会导致
 // 「第一次能打开、之后打不开（ERR_FAILED）」——旧 shell 被反复返回、其引用的资源又拉不到。
 // 这里改成：导航请求始终走网络；静态资源 cache-first；更新时清掉旧缓存。
-const CACHE_NAME = 'bt-preview-v2'
+const CACHE_NAME = 'bt-preview-v3'
 const STATIC = ['/manifest.json', '/icon.svg']
 
 self.addEventListener('install', (event) => {

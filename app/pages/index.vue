@@ -9,7 +9,7 @@ type Tab = 'search' | 'file' | 'magnet'
 const route = useRoute()
 const health = useHealth()
 
-/* ---------------- 热搜 3D 词云 ---------------- */
+/* ---------------- 热门搜索 ---------------- */
 const { data: hotData, refresh: refreshHot } = await useFetch<{ keywords: { keyword: string; count: number }[] }>('/api/hot', {
   query: { limit: 10 }
 })
@@ -201,43 +201,46 @@ function previewLink(item: TorrentView) {
 </script>
 
 <template>
-  <div class="page">
-    <section class="rise">
-      <p class="label">SEARCH · PARSE · PREVIEW</p>
-      <h1>搜种子、解析文件清单、预览内容，并拿到磁力链</h1>
+  <div class="page search-page">
+    <section class="search-hero rise">
+      <p class="label"><AppIcon name="folder" :size="16" /> 搜索 · 解析 · 预览</p>
+      <h1>找到资源，先看一步。</h1>
       <p class="sub">
-        搜索走公开磁力源，解析与预览只拉取文件清单和需要的分片（不下完整文件）。
-        确认后直接复制磁力链，交给你的下载工具即可。
+        在多个公开来源中搜索，查看文件清单与内容预览。
+        找到想要的，再把磁力链交给你的下载工具。
       </p>
     </section>
 
     <div v-if="health && !health.mongo.ok" class="note warn mt rise rise-2">
-      MongoDB 未连接，搜索记录与种子缓存不会被保存（其余功能可用）。在 .env 配置正确的 MONGODB_URI 后刷新即可。
+      搜索记录与缓存暂不可用，搜索和预览仍可使用。<NuxtLink to="/settings" class="acc">查看设置</NuxtLink>
     </div>
 
-    <div class="tabs rise rise-2">
-      <button :class="{ on: tab === 'search' }" @click="tab = 'search'">关键词搜索</button>
-      <button :class="{ on: tab === 'file' }" @click="tab = 'file'">上传 .torrent</button>
-      <button :class="{ on: tab === 'magnet' }" @click="tab = 'magnet'">磁力链</button>
+    <div class="tabs rise rise-2" role="group" :aria-label="translateText('选择搜索方式')">
+      <button :class="{ on: tab === 'search' }" :aria-pressed="tab === 'search'" aria-controls="search-pane" @click="tab = 'search'"><AppIcon name="search" :size="17" />关键词搜索</button>
+      <button :class="{ on: tab === 'file' }" :aria-pressed="tab === 'file'" aria-controls="file-pane" @click="tab = 'file'"><AppIcon name="upload" :size="17" />上传 .torrent</button>
+      <button :class="{ on: tab === 'magnet' }" :aria-pressed="tab === 'magnet'" aria-controls="magnet-pane" @click="tab = 'magnet'"><AppIcon name="link" :size="17" />磁力链</button>
     </div>
 
     <!-- ============ 关键词搜索 ============ -->
-    <div v-show="tab === 'search'" class="stack mt rise rise-3">
-      <form class="panel" @submit.prevent="doSearch()">
+    <div id="search-pane" v-show="tab === 'search'" class="stack search-workspace rise rise-3">
+      <form class="panel search-form" :aria-busy="searching" @submit.prevent="doSearch()">
         <div class="panel-hd">
-          <span class="label">QUERY</span>
+          <span class="label">搜索资源</span>
           <span class="spacer" />
           <span class="mono small mute">{{ health?.searchProxy === '已配置' ? '经代理访问' : '直连访问' }}</span>
         </div>
         <div class="panel-bd stack sm">
-          <div class="row">
-            <input v-model="keyword" class="input" placeholder="输入片名 / 剧名 / 关键词，回车搜索" autofocus />
+          <label class="sr-only" for="search-keyword">搜索关键词</label>
+          <div class="search-field">
+            <AppIcon name="search" :size="22" />
+            <input id="search-keyword" v-model="keyword" class="input" placeholder="输入片名 / 剧名 / 关键词，回车搜索" autocomplete="off" />
             <button class="btn btn-primary" type="submit" :disabled="searching">
               <span v-if="searching" class="spin" />
               {{ searching ? '搜索中' : '搜索' }}
+              <AppIcon v-if="!searching" name="arrow" :size="17" />
             </button>
           </div>
-          <div class="row wrap">
+          <div class="row wrap provider-row">
             <span class="label">搜索源</span>
             <label v-for="p in health?.providers || []" :key="p.id" class="check">
               <input v-model="activeProviders" type="checkbox" :value="p.id" />
@@ -248,7 +251,7 @@ function previewLink(item: TorrentView) {
       </form>
 
       <ClientOnly>
-        <KeywordCloud3D v-if="hotWords.length" :words="hotWords" @select="onHotSelect" />
+        <HotKeywords v-if="hotWords.length" :words="hotWords" @select="onHotSelect" />
       </ClientOnly>
 
       <div v-if="response" class="row wrap small">
@@ -342,21 +345,34 @@ function previewLink(item: TorrentView) {
         </div>
       </div>
 
-      <div v-else-if="!searching" class="panel">
-        <div class="empty">输入关键词开始搜索</div>
+      <div v-else class="search-ready" role="status" aria-live="polite">
+        <div class="empty-symbol"><span v-if="searching" class="spin" /><AppIcon v-else name="search" :size="27" /></div>
+        <h2>{{ searching ? '正在搜索公开来源' : '从一个关键词开始' }}</h2>
+        <p>{{ searching ? '搜索结果即将显示，请稍候。' : '搜索名称或粘贴 infoHash，也可以上传种子文件、解析磁力链。' }}</p>
+        <div v-if="!searching" class="search-hints">
+          <span><AppIcon name="search" :size="15" />多源搜索</span>
+          <span><AppIcon name="folder" :size="15" />文件预览</span>
+          <span><AppIcon name="bookmark" :size="15" />本地收藏</span>
+        </div>
       </div>
     </div>
 
     <!-- ============ 上传 .torrent ============ -->
-    <div v-show="tab === 'file'" class="stack mt rise rise-3">
+    <div id="file-pane" v-show="tab === 'file'" class="stack search-workspace rise rise-3">
       <div
         class="drop panel"
         :class="{ over: dropping }"
+        role="button"
+        tabindex="0"
+        :aria-label="translateText('选择种子文件')"
+        @keydown.enter.prevent="fileInput?.click()"
+        @keydown.space.prevent="fileInput?.click()"
         @click="fileInput?.click()"
         @dragover.prevent="dropping = true"
         @dragleave.prevent="dropping = false"
         @drop.prevent="onDrop"
       >
+        <AppIcon class="drop-icon" name="upload" :size="36" />
         <div class="big">{{ parsing ? '解析中…' : '把 .torrent 文件拖到这里，或点击选择' }}</div>
         <p class="mute small">文件只在服务端解析出文件清单，不会上传到任何第三方</p>
         <input ref="fileInput" type="file" accept=".torrent,application/x-bittorrent" hidden @change="onFileChange" />
@@ -365,12 +381,13 @@ function previewLink(item: TorrentView) {
     </div>
 
     <!-- ============ 磁力链 ============ -->
-    <div v-show="tab === 'magnet'" class="stack mt rise rise-3">
+    <div id="magnet-pane" v-show="tab === 'magnet'" class="stack search-workspace rise rise-3">
       <div class="panel">
         <div class="panel-hd"><span class="label">MAGNET URI</span></div>
         <div class="panel-bd stack sm">
-          <textarea v-model="magnetInput" class="textarea" placeholder="magnet:?xt=urn:btih:…" />
-          <div class="row">
+          <label class="sr-only" for="magnet-input">磁力链</label>
+          <textarea id="magnet-input" v-model="magnetInput" class="textarea" placeholder="magnet:?xt=urn:btih:…" />
+          <div class="row wrap">
             <button class="btn btn-primary" :disabled="parsing" @click="parseMagnet">
               <span v-if="parsing" class="spin" />
               解析磁力链

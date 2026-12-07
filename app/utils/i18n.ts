@@ -4,16 +4,8 @@ export type Locale = 'en' | 'zh'
 
 const STORAGE_KEY = 'dsl-locale'
 
-function readInitialLocale(): Locale {
-  if (import.meta.client) {
-    const v = localStorage.getItem(STORAGE_KEY)
-    if (v === 'en' || v === 'zh') return v
-  }
-  return 'en' // 默认英文
-}
-
-// 模块级响应式语言状态（默认英文）
-export const locale = ref<Locale>(readInitialLocale())
+// Match the server during hydration; restore the saved choice after app:mounted.
+export const locale = ref<Locale>('en')
 
 export function setLocale(next: Locale) {
   locale.value = next
@@ -47,10 +39,10 @@ export function walkAndTranslate(root: Node = document.body) {
   }
   for (const f of fixes) f.node.textContent = f.text
 
-  // 翻译属性（title / placeholder / alt）
+  // Keep accessible names in sync with visible copy.
   if (root instanceof HTMLElement) {
     root.querySelectorAll<HTMLElement>('*').forEach((el) => {
-      for (const attr of ['title', 'placeholder', 'alt']) {
+      for (const attr of ['title', 'placeholder', 'alt', 'aria-label']) {
         const v = el.getAttribute(attr)
         if (!v) continue
         const tr = translateText(v)

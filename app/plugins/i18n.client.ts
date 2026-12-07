@@ -1,6 +1,7 @@
 import { locale, translateDocument } from '~/utils/i18n'
 
-export default defineNuxtPlugin(() => {
+export default defineNuxtPlugin((nuxtApp) => {
+  useHead({ htmlAttrs: { lang: computed(() => locale.value === 'zh' ? 'zh-CN' : 'en') } })
   const applyLangAttr = () => {
     if (import.meta.client) {
       document.documentElement.lang = locale.value === 'zh' ? 'zh-CN' : 'en'
@@ -12,17 +13,15 @@ export default defineNuxtPlugin(() => {
     applyLangAttr()
   }
 
-  // 初次翻译：等 DOM 就绪
-  if (import.meta.client) {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', run, { once: true })
-    } else {
-      run()
+  // Async page setup can outlive app:mounted; wait for hydration to finish.
+  onNuxtReady(() => {
+    try {
+      const saved = localStorage.getItem('dsl-locale')
+      if (saved === 'en' || saved === 'zh') locale.value = saved
+    } catch {
+      // Storage can be unavailable in restricted browser sessions.
     }
-  }
-
-  // 客户端渲染 / 数据刷新会改变 DOM，用 MutationObserver 兜底重新翻译
-  if (import.meta.client) {
+    run()
     let scheduled = false
     const schedule = () => {
       if (scheduled) return
@@ -44,5 +43,5 @@ export default defineNuxtPlugin(() => {
       applyLangAttr()
       translateDocument()
     })
-  }
+  })
 })

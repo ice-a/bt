@@ -15,10 +15,10 @@ onMounted(() => {
 })
 
 const mongoPill = computed(() => {
-  if (!health.value) return { cls: '', text: 'MONGO ?' }
+  if (!health.value) return { cls: '', text: '正在连接' }
   return health.value.mongo.ok
-    ? { cls: 'on', text: 'MONGO' }
-    : { cls: 'off', text: 'MONGO 未连接' }
+    ? { cls: 'on', text: '缓存已连接' }
+    : { cls: 'off', text: '缓存未连接' }
 })
 
 async function logout() {
@@ -29,33 +29,26 @@ async function logout() {
 
 <template>
   <div class="shell">
+    <a href="#main-content" class="skip-link">跳到主要内容</a>
     <header class="topbar">
       <div class="wrap topbar-in">
         <NuxtLink to="/" class="brand">
           <span class="brand-mark">BT</span>
-          <span>
-            <span class="brand-name">Torrent Console</span><br />
-            <span class="brand-sub">BT 种子预览台</span>
+          <span class="brand-copy">
+            <span class="brand-name">Torrent</span>
+            <span class="brand-sub">搜索与预览</span>
           </span>
         </NuxtLink>
 
-        <nav class="nav">
-          <NuxtLink to="/" :class="{ active: route.path === '/' }">搜索</NuxtLink>
-          <NuxtLink to="/history" :class="{ active: route.path === '/history' }">历史</NuxtLink>
-          <NuxtLink to="/favorites" :class="{ active: route.path === '/favorites' }">收藏夹</NuxtLink>
-          <NuxtLink to="/settings" :class="{ active: route.path === '/settings' }">设置</NuxtLink>
+        <nav class="nav" :aria-label="translateText('主导航')">
+          <NuxtLink to="/" :class="{ active: route.path === '/' }" :aria-current="route.path === '/' ? 'page' : undefined"><AppIcon name="search" :size="18" />搜索</NuxtLink>
+          <NuxtLink to="/history" :class="{ active: route.path === '/history' }" :aria-current="route.path === '/history' ? 'page' : undefined"><AppIcon name="history" :size="18" />历史</NuxtLink>
+          <NuxtLink to="/favorites" :class="{ active: route.path === '/favorites' }" :aria-current="route.path === '/favorites' ? 'page' : undefined"><AppIcon name="bookmark" :size="18" />收藏夹</NuxtLink>
+          <NuxtLink to="/settings" :class="{ active: route.path === '/settings' }" :aria-current="route.path === '/settings' ? 'page' : undefined"><AppIcon name="settings" :size="18" />设置</NuxtLink>
         </nav>
 
         <div class="topbar-right">
-          <span class="pill hide-sm" :class="health && !health.webTorrent ? 'warn' : ''">
-            <i class="dot" />
-            {{ health?.webTorrent ? '磁力解析就绪' : '磁力解析（缓存模式）' }}
-          </span>
-          <span class="pill hide-sm" :class="p2pActive ? 'on' : 'dim'">
-            <i class="dot" />
-            {{ p2pActive ? translateText('P2P 活动中') : translateText('P2P 空闲') }}
-          </span>
-          <NuxtLink to="/settings" class="pill" :class="mongoPill.cls">
+          <NuxtLink to="/settings" class="pill header-status" :class="mongoPill.cls">
             <i class="dot" />
             {{ mongoPill.text }}
           </NuxtLink>
@@ -68,14 +61,17 @@ async function logout() {
       </div>
     </header>
 
-    <main class="grow wrap">
+    <main id="main-content" class="grow wrap" tabindex="-1">
       <slot />
     </main>
 
     <footer class="footer">
       <div class="wrap spread">
-        <span>本地自托管 · 单进程 Nuxt 单体应用</span>
-        <span class="mute">只做解析与预览，直接获取磁力链</span>
+        <span>只做解析与预览，直接获取磁力链</span>
+        <div class="footer-status">
+          <span>{{ health?.webTorrent ? '磁力解析就绪' : '磁力解析（缓存模式）' }}</span>
+          <span :class="{ ok: p2pActive }">{{ p2pActive ? translateText('P2P 活动中') : translateText('P2P 空闲') }}</span>
+        </div>
       </div>
     </footer>
   </div>
