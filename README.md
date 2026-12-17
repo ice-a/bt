@@ -187,6 +187,10 @@ npx wrangler pages deploy dist
 - **MongoDB 未连接提示**：不影响基础搜索；只是配置和历史不会持久化。安装并启动 MongoDB，或设置 `MONGODB_URI` 指向可用的实例即可。
 - **磁力解析不可用**：WebTorrent 依赖 Node 网络环境（DHT/UDP）。在受限网络下可能只能显示 infoHash，拿不到文件清单，属正常现象。
 
+## 隐藏片库
+
+首页右上角头像连续点击 5 次可显示 CMS 片库搜索。CMS 地址从本地 `wallmuse-sources.json` 读取；该配置文件不纳入 Git 和 Docker 镜像。运行时将配置文件放在应用工作目录，或通过 `WALLMUSE_CONFIG` 指定文件路径。Docker 部署时可只读挂载配置文件，并将 `WALLMUSE_CONFIG` 设为容器内路径。Cloudflare Pages 无法读取本地配置文件，此功能在该部署方式下不可用。
+
 ## 目录结构
 
 ```

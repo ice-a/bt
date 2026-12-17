@@ -8,6 +8,7 @@ type Tab = 'search' | 'file' | 'magnet'
 
 const route = useRoute()
 const health = useHealth()
+const wallmuseUnlocked = useState('wallmuse-unlocked', () => false)
 
 /* ---------------- 热门搜索 ---------------- */
 const { data: hotData, refresh: refreshHot } = await useFetch<{ keywords: { keyword: string; count: number }[] }>('/api/hot', {
@@ -210,6 +211,8 @@ function previewLink(item: TorrentView) {
         找到想要的，再把磁力链交给你的下载工具。
       </p>
     </section>
+
+    <WallmuseSearch v-if="wallmuseUnlocked" class="wallmuse-section rise rise-2" />
 
     <div v-if="health && !health.mongo.ok" class="note warn mt rise rise-2">
       搜索记录与缓存暂不可用，搜索和预览仍可使用。<NuxtLink to="/settings" class="acc">查看设置</NuxtLink>

@@ -1,0 +1,10 @@
+name: verify-solen-plugin
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    uses: solen-app/plugins/.github/workflows/verify.yml@main

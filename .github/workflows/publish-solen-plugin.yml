@@ -1,0 +1,9 @@
+﻿name: publish-solen-plugin
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  publish:
+    uses: solen-app/plugins/.github/workflows/publish.yml@main

@@ -1,0 +1,23 @@
+{
+  "protocol": 1,
+  "min_solen_version": "0.7.0",
+  "id": "bt-seed-search",
+  "name": "BT Seed Search",
+  "name_i18n": {"zh-Hans": "BT 种子搜索", "en": "BT Seed Search"},
+  "version": "1.0.0",
+  "description": "Search public torrent indexes and return magnet links with swarm metadata.",
+  "description_i18n": {"zh-Hans": "聚合搜索公开种子索引，返回磁力链接和做种信息。", "en": "Search public torrent indexes and return magnet links with swarm metadata."},
+  "author": "open-fde",
+  "entry": "main.py",
+  "ops": ["search"],
+  "runtimes": ["python"],
+  "permissions": [],
+  "settings": [
+    {"key": "apibay_base", "title": "APIbay API base URL", "type": "string", "default": "https://apibay.org"},
+    {"key": "nyaa_base", "title": "Nyaa base URL", "type": "string", "default": "https://nyaa.si"},
+    {"key": "solidtorrents_base", "title": "SolidTorrents base URL", "type": "string", "default": "https://solidtorrents.net"},
+    {"key": "cilisousuo_base", "title": "CiliSousuo base URL", "type": "string", "default": "https://cilisousuo.cc"},
+    {"key": "providers", "title": "Search providers (comma-separated)", "type": "string", "default": "apibay,nyaa,cilisousuo"},
+    {"key": "timeout_seconds", "title": "Request timeout (seconds)", "type": "string", "default": "12"}
+  ]
+}

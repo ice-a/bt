@@ -4,6 +4,16 @@ import { p2pActive } from '~/utils/clientTorrent'
 
 const route = useRoute()
 const health = useHealth()
+const wallmuseUnlocked = useState('wallmuse-unlocked', () => false)
+const avatarClicks = ref(0)
+
+function onAvatarClick() {
+  avatarClicks.value += 1
+  if (avatarClicks.value >= 5) {
+    wallmuseUnlocked.value = true
+    avatarClicks.value = 0
+  }
+}
 
 const lang = computed<Locale>({
   get: () => locale.value,
@@ -48,6 +58,10 @@ async function logout() {
         </nav>
 
         <div class="topbar-right">
+          <button class="avatar-trigger" type="button" :aria-label="avatarClicks >= 4 ? '再点击 1 次显示片库搜索' : '用户头像'" :title="avatarClicks >= 4 ? '再点击 1 次显示片库搜索' : '用户头像'" @click="onAvatarClick">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M4.8 20c.7-3.6 3.2-5.5 7.2-5.5s6.5 1.9 7.2 5.5" /></svg>
+            <span v-if="avatarClicks > 0" class="avatar-count">{{ avatarClicks }}</span>
+          </button>
           <NuxtLink to="/settings" class="pill header-status" :class="mongoPill.cls">
             <i class="dot" />
             {{ mongoPill.text }}
